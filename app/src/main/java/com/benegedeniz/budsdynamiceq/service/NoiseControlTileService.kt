@@ -85,7 +85,8 @@ class NoiseControlTileService : TileService() {
 
         val currentMode = budsController.activeNoiseControl.value
         val behavior = settingsRepository.getTileBehavior()
-        val supportsTransparencyNC = budsController.effectiveModel.value.supportsTransparencyNC
+        val model = budsController.effectiveModel.value
+        val supportsTransparencyNC = model.supportsTransparencyNC
 
         val nextMode = when (behavior) {
             0 -> { // ANC <-> Transparent
@@ -103,14 +104,7 @@ class NoiseControlTileService : TileService() {
                     if (supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.NOISE_CANCELLATION
                 }
             }
-            3 -> { // Cycle All
-                when (currentMode) {
-                    NoiseControlMode.NOISE_CANCELLATION -> if (supportsTransparencyNC) NoiseControlMode.TRANSPARENT else NoiseControlMode.OFF
-                    NoiseControlMode.TRANSPARENT -> NoiseControlMode.OFF
-                    NoiseControlMode.OFF -> NoiseControlMode.NOISE_CANCELLATION
-                    else -> NoiseControlMode.NOISE_CANCELLATION
-                }
-            }
+            3 -> nextCycleAllMode(currentMode, model)
             else -> NoiseControlMode.NOISE_CANCELLATION
         }
 
